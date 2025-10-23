@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>N-Gauge ATCS - Automatic Train Control System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <h1>N-GAUGE ATCS</h1>
+      <div class="header-controls">
+        <button id="emergency-stop" class="btn-emergency">EMERGENCY STOP</button>
+        <div class="status-indicator" id="hardware-status">
+          <span class="indicator-light" id="hardware-light"></span>
+          <span>Hardware: Disconnected</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main container -->
+    <div class="main-container">
+      <!-- Left sidebar - Control Panel -->
+      <aside class="sidebar sidebar-left">
+        <h2>Control Panel</h2>
+
+        <!-- Mode Selection -->
+        <section class="panel">
+          <h3>Mode</h3>
+          <div class="mode-selector">
+            <button class="btn-mode active" data-mode="view">View</button>
+            <button class="btn-mode" data-mode="edit">Edit</button>
+            <button class="btn-mode" data-mode="control">Control</button>
+          </div>
+        </section>
+
+        <!-- Route Planning -->
+        <section class="panel">
+          <h3>Route Planner</h3>
+          <div class="form-group">
+            <label>Start Block:</label>
+            <select id="route-start">
+              <option value="">Select...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Destination:</label>
+            <select id="route-destination">
+              <option value="">Select...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Train:</label>
+            <select id="route-train">
+              <option value="">Select...</option>
+            </select>
+          </div>
+          <button class="btn" id="plan-route">Plan Route</button>
+          <button class="btn btn-secondary" id="clear-route">Clear Route</button>
+        </section>
+
+        <!-- Train Control -->
+        <section class="panel">
+          <h3>Train Control</h3>
+          <div class="form-group">
+            <label>Select Train:</label>
+            <select id="control-train">
+              <option value="">Select...</option>
+            </select>
+          </div>
+          <div class="train-info" id="train-info">
+            <p>Speed: <span id="train-speed">0</span> km/h</p>
+            <p>Voltage: <span id="train-voltage">0</span> V</p>
+            <p>Block: <span id="train-block">-</span></p>
+          </div>
+          <div class="form-group">
+            <label>Speed:</label>
+            <input type="range" id="train-speed-slider" min="0" max="100" value="0">
+            <span id="speed-value">0</span>%
+          </div>
+          <div class="form-group">
+            <button class="btn btn-mode" id="mode-auto">Auto</button>
+            <button class="btn btn-mode" id="mode-manual">Manual</button>
+          </div>
+          <button class="btn btn-danger" id="stop-train">Stop Train</button>
+        </section>
+
+        <!-- Hardware Setup -->
+        <section class="panel">
+          <h3>Hardware</h3>
+          <div class="form-group">
+            <label>Interface:</label>
+            <select id="hardware-type">
+              <option value="mock">Mock (Testing)</option>
+              <option value="arduino">Arduino (Serial)</option>
+              <option value="raspberry-pi">Raspberry Pi (GPIO)</option>
+            </select>
+          </div>
+          <button class="btn" id="connect-hardware">Connect</button>
+          <button class="btn btn-secondary" id="disconnect-hardware">Disconnect</button>
+        </section>
+      </aside>
+
+      <!-- Center - Main Canvas -->
+      <main class="main-content">
+        <div class="canvas-container">
+          <canvas id="layout-canvas"></canvas>
+        </div>
+        <div class="canvas-controls">
+          <button class="btn-icon" id="zoom-in">+</button>
+          <button class="btn-icon" id="zoom-out">-</button>
+          <button class="btn-icon" id="reset-view">⌂</button>
+          <span class="zoom-level">100%</span>
+        </div>
+      </main>
+
+      <!-- Right sidebar - Component Details -->
+      <aside class="sidebar sidebar-right">
+        <h2>Components</h2>
+
+        <!-- Component List -->
+        <section class="panel">
+          <h3>Blocks</h3>
+          <div class="component-list" id="blocks-list">
+            <p class="empty-message">No blocks added</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Switches</h3>
+          <div class="component-list" id="switches-list">
+            <p class="empty-message">No switches added</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Signals</h3>
+          <div class="component-list" id="signals-list">
+            <p class="empty-message">No signals added</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Platforms</h3>
+          <div class="component-list" id="platforms-list">
+            <p class="empty-message">No platforms added</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Trains</h3>
+          <div class="component-list" id="trains-list">
+            <p class="empty-message">No trains added</p>
+          </div>
+        </section>
+
+        <!-- Layout Actions -->
+        <section class="panel">
+          <h3>Layout</h3>
+          <button class="btn" id="save-layout">Save Layout</button>
+          <button class="btn" id="load-layout">Load Layout</button>
+          <button class="btn btn-secondary" id="new-layout">New Layout</button>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+      <span id="status-message">Ready</span>
+      <span id="cursor-position">Grid: 0, 0</span>
+    </footer>
+  </div>
+
+  <!-- Modal for editing components -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close">&times;</span>
+      <h2 id="modal-title">Edit Component</h2>
+      <div id="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn" id="modal-save">Save</button>
+        <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../src/models/Block.js"></script>
+  <script src="../src/models/Switch.js"></script>
+  <script src="../src/models/Signal.js"></script>
+  <script src="../src/models/Platform.js"></script>
+  <script src="../src/models/Train.js"></script>
+  <script src="../src/models/Layout.js"></script>
+  <script src="../src/hardware/HardwareInterface.js"></script>
+  <script src="../src/routing/RoutePlanner.js"></script>
+  <script src="../src/controllers/TrainDriver.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
